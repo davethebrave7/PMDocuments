@@ -3,70 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SidelineReel protmockotype (Copy)</title>
-<meta name="claude:search" content="A clickable mock of SidelineReel, a youth sports highlight app. A coach uploads game footage, checks each player’s clips, and sends a weekly team recap. Sample data only.">
+<title>SidelineReel: Right kid, right reel</title>
+<meta name="claude:search" content="Clickable prototype of jersey-to-roster tagging review for youth sports highlight reels. A coach confirms, reassigns or excludes uncertain clips, sends a recap, and a parent can report a wrong clip.">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f7f4;--card:#fff;--ink:#14261d;--mute:#52665b;--line:#cbd9d0;--turf:#146b45;--on:#fff;--flag:#ffd23f;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c16;--card:#182a21;--ink:#eaf3ed;--mute:#a5bbae;--line:#30493b;--turf:#62cf97;--on:#0f1c16;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#0f1c16;--card:#182a21;--ink:#eaf3ed;--mute:#a5bbae;--line:#30493b;--turf:#62cf97;--on:#0f1c16;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:600px;margin:auto;padding:20px 16px}
-h1{font-size:1.7rem;line-height:1.15;margin:8px 0}h2{font-size:1.15rem;margin:28px 0 8px;padding-top:12px;border-top:2px solid var(--line)}
-p{margin:6px 0}.m{color:var(--mute);font-size:.9rem}
-.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
-.row.warn{border-left:6px solid var(--flag)}
-button{font:inherit;font-weight:600;border:1px solid var(--turf);border-radius:8px;padding:8px 14px;background:transparent;color:var(--turf);cursor:pointer}
-button[data-a=ok],button[data-a=del]{background:#fff;color:#14261d;border-color:#8aa093}
-button[data-a=ok].yes{background:#146b45;border-color:#146b45;color:#fff}
-button[data-a=del].no{background:#c62828;border-color:#c62828;color:#fff}
-button.go{background:var(--turf);color:var(--on)}
-button:disabled{opacity:.45;cursor:default}
-button:focus-visible,select:focus-visible{outline:3px solid var(--flag)}
-select{font:inherit;padding:7px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px}
-a{color:var(--turf)}
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17231b;--mute:#5b6b60;--line:#d8dfd9;--go:#17683a;--on:#fff;--warn:#96520a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101612;--card:#19221c;--ink:#e8f0ea;--mute:#9db0a3;--line:#2e3b32;--go:#6fd095;--on:#0c1c12;--warn:#f0b260}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101612;--card:#19221c;--ink:#e8f0ea;--mute:#9db0a3;--line:#2e3b32;--go:#6fd095;--on:#0c1c12;--warn:#f0b260}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:16px}
+h1{font-size:1.25rem;margin:0}h2{font-size:1.05rem}
+p{color:var(--mute);margin:6px 0}
+nav{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+button,select{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.on,button.go{background:var(--go);color:var(--on);border-color:var(--go)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.why{color:var(--warn)}
 </style>
 </head>
 <body>
 <main>
-<div id="app"></div>
-<p class="m">Mock with sample data; no video is processed. Built for the <a href="https://ajaia.ai" target="_blank" rel="noopener">Ajaia</a> PM assessment.</p>
+<h1>Right kid, right reel</h1>
+<p>Sample data. Video and jersey reading are simulated. Matches under 90% confidence, or without exactly one roster number, wait for the coach.</p>
+<nav id="nav"></nav>
+<div id="view"></div>
+<div class="row"><button onclick="reset()">Start over</button></div>
 </main>
 <script>
-const names=['Aisha','Ben','Carlos','Diya'];
-const start=()=>[
- {t:'04:12',w:'Goal',p:'Aisha',ok:false,low:false},
- {t:'11:38',w:'Save',p:'Ben',ok:false,low:false},
- {t:'23:05',w:'Assist',p:'',ok:false,low:true},
- {t:'31:50',w:'Tackle',p:'Carlos',ok:false,low:false}];
-let step=0,clips=start();
-const app=document.getElementById('app');
-function draw(){
- let h='';
- h=`<h1>Saturday’s game, ready for every family</h1><p>Under-12 Falcons vs Rovers</p><h2>1. Upload footage</h2><div class="row"><span>falcons-vs-rovers.mp4 (sample)</span><button class="go" data-a="up" ${step?'disabled':''}>${step?'Highlights found':'Find highlights'}</button></div><h2>2. Check clips</h2>${step?'':'<p class="m">Find highlights to see the clips.</p>'}`;
- if(step){
-  const left=clips.filter(c=>!c.ok).length;
-  h+=`<p class="m">Nothing reaches families until you approve it. ${left} left.</p>`+
-  clips.map((c,i)=>`<div class="row ${c.low&&!c.ok?'warn':''}"><span><b>${c.w}</b> at ${c.t}${c.low&&!c.ok?'<br><span class="m">Jersey number unclear. Pick the player.</span>':''}</span><span><select data-i="${i}" aria-label="Player in ${c.w}"><option value="">Choose player</option>${names.map(n=>`<option ${n===c.p?'selected':''}>${n}</option>`).join('')}</select> <button class="${c.ok?'yes':''}" data-a="ok" data-i="${i}" ${c.p?'':'disabled'}>${c.ok?'Approved':'Approve'}</button> <button data-a="del" data-i="${i}">Remove</button></span></div>`).join('')+
-  '';
- }
- h+=`<h2>3. Weekly recap preview</h2>`+(step?names.map(n=>{const k=clips.filter(c=>c.p===n);return `<div class="row"><b>${n}</b><span class="m">${k.length?k.map(c=>c.w+' '+c.t).join(', '):'No clips this week. Gets the team recap only.'}</span></div>`}).join(''):'<p class="m">Each player’s reel appears here.</p>');
- const ready=step&&clips.length&&clips.every(c=>c.ok);
- h+=`<h2>4. Send</h2>`+(step===3?'<p role="status"><b>Recap sent.</b> Each family on the sample roster would now get their child’s reel and the team recap.</p>':`<p class="m">${ready?'All clips approved.':'Approve every clip to send.'}</p><button class="go" data-a="send" ${ready?'':'disabled'}>Send recap</button> `)+`<button data-a="reset">Start over</button>`;
- app.innerHTML=h;
+const roster=[['Asha',14],['Rohan',4],['Dev',1],['Meera',11],['Kabir',7],['Sam',7]];
+let clips,tab,kid,sent,log,note;
+function reset(){
+  clips=[['Goal, 12’',14,97],['Save, 18’',4,95],['Assist, 27’',14,68],['Big play, 33’',11,72],['Goal, 41’',7,96],['Tackle, 55’',41,93],['Shot, 63’',1,94]].map(([what,num,conf],id)=>{
+    const m=roster.map((r,i)=>i).filter(i=>roster[i][1]===num);
+    const why=m.length>1?'Two players wear #'+num:!m.length?'#'+num+' is not on the roster':conf<90?'Low confidence ('+conf+'%)':'';
+    return{id,what,num,who:m.length===1?m[0]:null,state:why?'held':'auto',why};
+  });
+  tab=0;kid=0;sent=null;log=0;note='';draw();
 }
-app.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- const a=b.dataset.a,i=+b.dataset.i;
- if(a==='up')step=1;
- if(a==='ok')clips[i].ok=true;
- if(a==='del'){const c=clips[i];b.classList.add('no');setTimeout(()=>{clips=clips.filter(x=>x!==c);step=1;draw()},400);return}
- if(a==='send')step=3;
- if(a==='reset'){step=0;clips=start()}
- draw();
-});
-app.addEventListener('change',e=>{const c=clips[+e.target.dataset.i];c.p=e.target.value;c.ok=false;step=1;draw()});
-draw();
+const live=c=>c.state==='auto'||c.state==='ok';
+const name=i=>roster[i][0]+' #'+roster[i][1];
+const options=sel=>roster.map((r,i)=>`<option value="${i}" ${i===sel?'selected':''}>${name(i)}</option>`).join('');
+function confirmClip(id){
+  const v=document.getElementById('s'+id).value;
+  if(v===''){note='Choose a player first.';return draw()}
+  Object.assign(clips[id],{who:+v,state:'ok'});log++;note='Added to '+name(+v)+'’s reel.';draw();
+}
+function exclude(id){clips[id].state='out';log++;note='Clip excluded from all reels and recaps.';draw()}
+function report(id){Object.assign(clips[id],{state:'held',why:'Parent of '+name(clips[id].who)+' says: not my kid'});log++;note='Clip hidden and sent to the coach.';draw()}
+function send(){sent=clips.filter(live).map(c=>c.id);note='Recap sent with '+sent.length+' clips.';draw()}
+function draw(){
+  const held=clips.filter(c=>c.state==='held');
+  nav.innerHTML=['1. Coach review ('+held.length+')','2. Weekly recap','3. Parent view'].map((t,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};note='';draw()">${t}</button>`).join('');
+  let h=`<p role="status">${note}</p>`;
+  if(tab===0){
+    h+=`<h2>Clips waiting for you</h2>`+(held.map(c=>`<div class="card"><b>${c.what}</b> · jersey read as #${c.num}<div class="why">${c.why}</div><div class="row"><select id="s${c.id}" aria-label="Player"><option value="">Choose player</option>${options(c.who)}</select><button class="go" onclick="confirmClip(${c.id})">Confirm</button><button onclick="exclude(${c.id})">Exclude</button></div></div>`).join('')||'<p>Nothing to review.</p>');
+    h+=`<p>${clips.filter(c=>c.state==='auto').length} clips matched automatically. ${log} corrections and reviews logged.</p>`;
+  }else if(tab===1){
+    h+=`<h2>Recap preview</h2>`+clips.filter(live).map(c=>`<div class="card"><b>${c.what}</b> · ${name(c.who)}</div>`).join('');
+    h+=`<p>${held.length} unreviewed clips are left out.</p><button class="go" onclick="send()">${sent?'Send updated recap':'Send recap now'}</button>`;
+    if(sent)h+=`<p>Already sent copies can’t be recalled.</p>`;
+  }else{
+    const mine=clips.filter(c=>live(c)&&c.who===kid);
+    h+=`<h2>My child’s reel</h2><select aria-label="Child" onchange="kid=+this.value;note='';draw()">${options(kid)}</select>`+(mine.map(c=>`<div class="card"><b>${c.what}</b><div class="row"><button onclick="report(${c.id})">Not my kid</button></div></div>`).join('')||'<p>No confirmed clips yet.</p>');
+  }
+  view.innerHTML=h;
+}
+const nav=document.getElementById('nav'),view=document.getElementById('view');
+reset();
 </script>
 </body>
 </html>
